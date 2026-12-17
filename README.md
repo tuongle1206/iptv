@@ -10,7 +10,7 @@ Playlist được cập nhật tự động mỗi ngày vào lúc **01:00 AM (IC
 Bạn có thể copy liên kết này để add trực tiếp vào các ứng dụng xem IPTV (như Tivimate, OTT Navigator, Perfect Player, VLC...):
 
 ```
-https://raw.githubusercontent.com/khanh71/All-In-One-IPTV/main/http-iptv.m3u
+https://tuongle1206.github.io/iptv/tv.m3u
 ```
 
 ---
@@ -57,7 +57,7 @@ Nhấn nút **Fork** ở góc trên bên phải của trang GitHub này để sa
 
 #### Bước 2: Cấp Quyền Ghi Cho GitHub Actions
 
-Mặc định GitHub Actions sẽ không có quyền commit file `http-iptv.m3u` mới lên repo của bạn. Hãy cấp quyền bằng cách:
+Mặc định GitHub Actions sẽ không có quyền commit file `tv.m3u` mới lên repo của bạn. Hãy cấp quyền bằng cách:
 
 1. Vào mục **Settings** trên repo của bạn.
 2. Tìm đến **Actions → General** ở thanh menu bên trái.
@@ -71,7 +71,7 @@ Mặc định GitHub Actions sẽ không có quyền commit file `http-iptv.m3u`
 2. Chọn workflow **Update IPTV Playlist** ở danh sách bên trái.
 3. Nhấn **Run workflow → Chọn nhánh `main` → Bấm nút Run workflow** màu xanh.
 
-Chờ khoảng 1–2 phút, hệ thống sẽ tự động tạo ra file `http-iptv.m3u` trong repo của bạn.
+Chờ khoảng 1–2 phút, hệ thống sẽ tự động tạo ra file `tv.m3u` trong repo của bạn.
 Từ lúc này, cứ **1:00 AM hàng ngày** script sẽ tự chạy ngầm.
 
 ---
@@ -101,7 +101,7 @@ Do file `update_iptv.py` nằm ở thư mục gốc (theo cấu trúc của `upd
 python update_iptv.py
 ```
 
-Sau khi chạy xong, file `http-iptv.m3u` sẽ xuất hiện ngay tại thư mục hiện tại.
+Sau khi chạy xong, file `tv.m3u` sẽ xuất hiện ngay tại thư mục hiện tại.
 
 ---
 

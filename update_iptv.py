@@ -6,7 +6,7 @@ IPTV Auto-updater
 - EPG: vnepg.site (thêm trực tiếp, không kiểm tra)
 - Sắp xếp địa phương Bắc → Nam
 - tvg-id chuẩn hóa theo vnepg (viết liền, không dấu gạch ngang)
-- Output: http-iptv.m3u
+- Output: tv.m3u
 """
 
 import re
@@ -29,7 +29,7 @@ SOURCES: Final[list[str]] = [
 ]
 
 EPG_URL: Final[str] = "https://epg.io.vn/epg.xml"
-OUTPUT_FILE: Final[str] = "http-iptv.m3u"
+OUTPUT_FILE: Final[str] = "tv.m3u"
 GLOBAL_TIMEOUT: Final[int] = 20
 HTTP_HEADERS: Final[dict[str, str]] = {
     "User-Agent": (
