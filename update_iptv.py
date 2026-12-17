@@ -440,7 +440,8 @@ def resolve_display_name(raw: str, tvg_id: str) -> str:
         entry = _CHANNEL_DATA.get(tvg_id)
         if entry:
             return entry[0]
-    s = _NOISE_RE.sub("", raw).strip()
+    s = re.sub(r"\s*(\(\d{3,4}[pi]\)|\[[^\]]*\])", "", raw)  # "(576p)", "[Geo-blocked]"
+    s = _NOISE_RE.sub("", s).strip()
     s = _PIPE_RE.sub("", s).strip()
     return _MULTI_SPACE_RE.sub(" ", s) or raw.strip()
 

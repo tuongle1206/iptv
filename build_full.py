@@ -112,7 +112,7 @@ _VN_TVG_ID_RE = re.compile(r'tvg-id="[^"]*\.vn(@[^"]*)?"', re.I)  # iptv-org: <K
 def is_vietnamese(e: "Entry") -> bool:
     name = unicodedata.normalize("NFC", e.name)
     return bool(_VN_CHARS_RE.search(name) or _VN_BRAND_RE.search(name)
-                or _VN_TVG_ID_RE.search(e.extinf))
+                or _VN_TVG_ID_RE.search(f'tvg-id="{e.attrs.get("tvg-id", "")}"'))
 
 
 # Đuôi kỹ thuật trong tên (iptv-org): "(1080p)", "[Geo-blocked]", "[Not 24/7]"
@@ -149,14 +149,25 @@ def vn_tier(e: "Entry") -> int:
         return 0  # tên có dấu + nguồn Việt Nam → kênh tiếng Việt (vd. "Cà Mau")
     return 1 if is_vn_source(e) else 2
 
-_GROUP_TITLE_RE = re.compile(r'group-title="([^"]*)"')
+# group-title đọc dễ dãi: chấp nhận thiếu ngoặc mở, vd. group-title=Radio"
+_GROUP_TITLE_RE = re.compile(r'group-title\s*=\s*"?([^"]*?)"')
+_ATTR_RE = re.compile(r'([A-Za-z][\w-]*)\s*=\s*"([^"]*)"')
+_DURATION_RE = re.compile(r"#EXTINF:\s*(-?\d+(?:\.\d+)?)")
+# Chỉ giữ các thuộc tính chuẩn; dòng #EXTINF được dựng lại hoàn toàn khi ghi
+KEEP_ATTRS: Final[tuple[str, ...]] = (
+    "tvg-id", "tvg-name", "tvg-logo", "tvg-chno", "tvg-shift", "tvg-country",
+    "tvg-language", "tvg-rec", "catchup", "catchup-type", "catchup-days",
+    "catchup-source", "timeshift", "group-logo",
+)
+_VALID_EXTINF_RE = re.compile(r'#EXTINF:-?\d+(?:\.\d+)?(?: [a-z][\w-]*="[^"]*")*,[^\r\n]+')
 _UA_RE = re.compile(r"#EXTVLCOPT:http-user-agent=\"?([^\"\n]+)\"?", re.I)
 _REF_RE = re.compile(r"#EXTVLCOPT:http-referr?er=\"?([^\"\n]+)\"?", re.I)
 
 
 @dataclass
 class Entry:
-    extinf: str
+    duration: str
+    attrs: dict[str, str]
     opts: list[str]
     url: str
     name: str
@@ -189,16 +200,24 @@ def parse_entries(text: str) -> list[Entry]:
         elif line.startswith("#"):
             continue
         elif extinf:
-            m = _GROUP_TITLE_RE.search(extinf)
             # Tên kênh sau dấu phẩy cuối các thuộc tính (logo có thể chứa dấu phẩy)
             if '",' in extinf:
-                attrs, name = extinf.rsplit('",', 1)
-                attrs += '"'
+                attr_str, name = extinf.rsplit('",', 1)
+                attr_str += '"'
             else:
-                attrs, _, name = extinf.partition(",")
-            name = clean_name(name)
-            entries.append(Entry(f"{attrs},{name}", opts, line, name,
-                                 m.group(1).strip() if m else ""))
+                attr_str, _, name = extinf.partition(",")
+            attr_str = attr_str.replace("#$#", "")  # rác trong nguồn: tvg-log#$#o=
+            m_grp = _GROUP_TITLE_RE.search(attr_str)
+            m_dur = _DURATION_RE.match(attr_str)
+            attrs: dict[str, str] = {}
+            for k, v in _ATTR_RE.findall(attr_str):
+                k = k.lower()
+                if k in KEEP_ATTRS and v.strip():
+                    attrs.setdefault(k, v.strip())
+            name = clean_name(name).replace('"', "'")
+            if name:
+                entries.append(Entry(m_dur.group(1) if m_dur else "-1", attrs, opts, line,
+                                     name, m_grp.group(1).strip() if m_grp else ""))
             extinf, opts = None, []
     return entries
 
@@ -263,13 +282,12 @@ def check_all(pairs: dict[str, list[str]]) -> dict[str, Check]:
 # ──────────────────────────────────────────────────────────────────────
 # OUTPUT
 # ──────────────────────────────────────────────────────────────────────
-def set_group(extinf: str, group: str) -> str:
-    extinf = re.sub(r'\s*group-title="[^"]*"', "", extinf)  # nguồn có thể lặp thuộc tính
-    m = re.match(r"#EXTINF:\s*-?\d+(?:\.\d+)?", extinf)
-    if m:
-        return f'{m.group(0)} group-title="{group}"{extinf[m.end():]}'
-    head, sep, tail = extinf.partition(",")
-    return f'{head} group-title="{group}"{sep}{tail}'
+def build_extinf(duration: str, attrs: dict[str, str], group: str, name: str) -> str:
+    parts = [f'{k}="{v}"' for k, v in attrs.items()] + [f'group-title="{group}"']
+    line = f"#EXTINF:{duration} {' '.join(parts)},{name}"
+    if not _VALID_EXTINF_RE.fullmatch(line):
+        raise ValueError(f"EXTINF không hợp lệ: {line}")
+    return line
 
 
 def write_full(curated: list[tuple[Channel, list[str]]], others: list[Entry]) -> None:
@@ -277,13 +295,19 @@ def write_full(curated: list[tuple[Channel, list[str]]], others: list[Entry]) ->
         f.write(f'#EXTM3U url-tvg="{EPG_URL}"\n')
         f.write(f'#EXTM3U x-tvg-url="{EPG_URL}"\n')
         for ch, opts in curated:
-            f.write(f'#EXTINF:-1 tvg-id="{ch.tvg_id}" tvg-logo="{ch.tvg_logo}" '
-                    f'group-title="{CURATED_LABELS[ch.group_key]}",{ch.name}\n')
+            attrs = {k: v for k, v in (("tvg-id", ch.tvg_id), ("tvg-logo", ch.tvg_logo)) if v}
+            f.write(build_extinf("-1", attrs, CURATED_LABELS[ch.group_key],
+                                 clean_name(ch.name)) + "\n")
             for o in opts:
                 f.write(o + "\n")
             f.write(ch.url + "\n")
         for e in others:
-            f.write(set_group(e.extinf, e.group) + "\n")
+            try:
+                line = build_extinf(e.duration, e.attrs, e.group, e.name)
+            except ValueError as err:
+                print(f"  ⚠  Bỏ kênh lỗi định dạng: {err}", file=sys.stderr)
+                continue
+            f.write(line + "\n")
             for o in e.opts:
                 f.write(o + "\n")
             f.write(e.url + "\n")
