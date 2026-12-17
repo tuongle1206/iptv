@@ -1,6 +1,10 @@
 #EXTM3U url-tvg="https://epg.io.vn/epg.xml"
 #EXTM3U x-tvg-url="https://epg.io.vn/epg.xml"
 #EXTM3U-SOURCE:https://dl.dropboxusercontent.com/s/o5vygit34v9ryly71gam4/coban66.m3u?rlkey=auyoon54hfubajt16nc7u7dbn&st=70gyvtcu&dl=0
+#EXTM3U-SOURCE:https://raw.githubusercontent.com/quanlehong539/TVPub/patch-3/TVPub%20IPTV
+#EXTM3U-SOURCE:https://1.org.vn/vmttv
+#EXTM3U-SOURCE:https://vmttv.duckdns.org/
+#EXTM3U-SOURCE:https://raw.githubusercontent.com/iptv-org/iptv/refs/heads/master/streams/vn.m3u
 #EXTINF:-1 tvg-id="vtv1hd" tvg-logo="https://i.postimg.cc/F1nZ7403/VTV1.png" group-title="VTV",VTV1
 https://luuchieu.truyenhinhso.vn/media/live/C90B082632CD4A75F4B3EDB3/index.m3u8
 #EXTINF:-1 tvg-id="vtv2hd" tvg-logo="https://i.postimg.cc/t15dyQX4/VTV2.png" group-title="VTV",VTV2
@@ -25,6 +29,32 @@ https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/vtv8/master.m3u8
 https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/vtv9/master.m3u8
 #EXTINF:-1 tvg-id="vtv10hd" tvg-logo="https://i.postimg.cc/tnH9zfxF/VTV10.png" group-title="VTV",VTV10
 https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/vtv10/master.m3u8
+#EXTINF:-1 tvg-id="vtv10.vn@hd" tvg-logo="" group-title="VTV",VTV10 (720p)
+https://dethich.pw/vtv10/index.m3u8
+#EXTINF:-1 tvg-id="vtv3.vn@sd" tvg-logo="" group-title="VTV",VTV3 (576p)
+http://125hvt.ddns.net:21585/vtv3/playlist.m3u8
+#EXTINF:-1 tvg-id="vtv5taynambo.vn@hd" tvg-logo="" group-title="VTV",VTV5 Tay Nam Bo
+https://dethich.pw/vtv5tnb/index.m3u8
+#EXTINF:-1 tvg-id="vtv5taynguyen.vn@hd" tvg-logo="" group-title="VTV",VTV5 Tay Nguyen
+http://dethich.pw/vtv5tn/index.m3u8
+#EXTINF:-1 tvg-id="vtv6.vn@hd" tvg-logo="" group-title="VTV",VTV6 (720p)
+https://dethich.pw/vtv6/index.m3u8
+#EXTINF:-1 tvg-id="vtvgofastcanhac" tvg-logo="https://raw.githubusercontent.com/quanlehong539/TVPub/refs/heads/main/VTVgoFastCanhac_logo.png" group-title="VTV",VTVgo Ca nhạc
+https://fast-channel-stg.vtvdigital.vn/playout/channels/auto-ca-nhac/master.m3u8
+#EXTINF:-1 tvg-id="vtvgofastdulich" tvg-logo="https://raw.githubusercontent.com/quanlehong539/TVPub/refs/heads/main/VTVgoFastDulich_logo.png" group-title="VTV",VTVgo Du lịch - Trải nghiệm - Khám phá
+https://fast-channel-stg.vtvdigital.vn/playout/channels/auto-du-lich-kham-pha/master.m3u8
+#EXTINF:-1 tvg-id="vtvgofastgameshow" tvg-logo="https://raw.githubusercontent.com/quanlehong539/TVPub/refs/heads/main/VTVgoFastGameshow_logo.png" group-title="VTV",VTVgo Game show
+https://fast-channel-stg.vtvdigital.vn/playout/channels/auto-game-show/master.m3u8
+#EXTINF:-1 tvg-id="vtvgofastphimtruyen" tvg-logo="https://raw.githubusercontent.com/quanlehong539/TVPub/refs/heads/main/VTVgoFastPhimtruyen_logo.png" group-title="VTV",VTVgo Phim truyện
+https://fast-channel-stg.vtvdigital.vn/playout/channels/auto-phim-truyen/master.m3u8
+#EXTINF:-1 tvg-id="vtvgofasttailieu" tvg-logo="https://raw.githubusercontent.com/quanlehong539/TVPub/refs/heads/main/VTVgoFastPhimtailieu_logo.png" group-title="VTV",VTVgo Phim tài liệu
+https://fast-channel-stg.vtvdigital.vn/playout/channels/auto-phim-tai-lieu/master.m3u8
+#EXTINF:-1 tvg-id="vtvgofastsuckhoenguoigia" tvg-logo="https://raw.githubusercontent.com/quanlehong539/TVPub/refs/heads/main/VTVgoFastSuckhoe_logo.png" group-title="VTV",VTVgo Sức khỏe - Người già
+https://fast-channel-stg.vtvdigital.vn/playout/channels/auto-suc-khoe-nguoi-gia/master.m3u8
+#EXTINF:-1 tvg-id="vtvgofastthieunhi" tvg-logo="https://raw.githubusercontent.com/quanlehong539/TVPub/refs/heads/main/VTVgoFastThieunhi_logo.png" group-title="VTV",VTVgo Thiếu nhi
+https://fast-channel-stg.vtvdigital.vn/playout/channels/auto-thieu-nhi/master.m3u8
+#EXTINF:-1 tvg-id="vtvgofastvuive" tvg-logo="https://raw.githubusercontent.com/quanlehong539/TVPub/refs/heads/main/VTVgoFastVuive_logo.png" group-title="VTV",VTVgo Vui vẻ
+https://fast-channel-stg.vtvdigital.vn/playout/channels/auto-vui-ve/master.m3u8
 #EXTINF:-1 tvg-id="htv1hd" tvg-logo="https://i.imgur.com/KEMSBD3.png" group-title="HTV",HTV1
 https://freem3u.xyz/api/live/play.m3u8?vid=190
 #EXTINF:-1 tvg-id="htv2hd" tvg-logo="https://i.imgur.com/2npoF3Q.png" group-title="HTV",HTV2
@@ -53,6 +83,32 @@ https://freem3u.xyz/api/live/play.m3u8?vid=12
 https://freem3u.xyz/api/live/play.m3u8?vid=13
 #EXTINF:-1 tvg-id="htvcplushd" tvg-logo="https://i.imgur.com/Tkjs3C5.png" group-title="HTV",HTVC+
 https://freem3u.xyz/api/live/play.m3u8?vid=132
+#EXTINF:-1 tvg-id="htvsports.vn@sd" tvg-logo="" group-title="HTV",HTV Sports (1080i)
+https://vmttv.dpdns.org/tv360?id=htv-the-thao
+#EXTINF:-1 tvg-id="htvsports.vn@sd" tvg-logo="" group-title="HTV",HTV Sports (1080p)
+https://dethich.pw/htvthethao/index.m3u8
+#EXTINF:-1 tvg-id="htv1.vn@sd" tvg-logo="" group-title="HTV",HTV1 (720p)
+https://dethich.pw/htv1/index.m3u8
+#EXTINF:-1 tvg-id="htv2.vn@hd" tvg-logo="" group-title="HTV",HTV2 (720p)
+https://dethich.pw/htv2/index.m3u8
+#EXTINF:-1 tvg-id="htv3.vn@sd" tvg-logo="" group-title="HTV",HTV3 (720p)
+https://dethich.pw/htv3/index.m3u8
+#EXTINF:-1 tvg-id="htv4.vn@hd" tvg-logo="" group-title="HTV",HTV4 (720p)
+https://dethich.pw/htv4/index.m3u8
+#EXTINF:-1 tvg-id="htv7.vn@sd" tvg-logo="" group-title="HTV",HTV7 (1080p) [Geo-blocked]
+https://1011154949.vnns.net/CDN-FPT02/HTV7-HD-1080p/playlist.m3u8
+#EXTINF:-1 tvg-id="htv7.vn@sd" tvg-logo="" group-title="HTV",HTV7 (720p)
+https://dethich.pw/htv7/index.m3u8
+#EXTINF:-1 tvg-id="htv9.vn@sd" tvg-logo="" group-title="HTV",HTV9 (1080p)
+https://freem3u.xyz/api/live/play.m3u8?vid=194
+#EXTINF:-1 tvg-id="htv9.vn@sd" tvg-logo="" group-title="HTV",HTV9 (720p)
+https://dethich.pw/htv9/index.m3u8
+#EXTINF:-1 tvg-id="htvcfamily.vn@sd" tvg-logo="" group-title="HTV",HTVC Family (720p)
+https://dethich.pw/htvcgiadinh/index.m3u8
+#EXTINF:-1 tvg-id="htvcmovies.vn@sd" tvg-logo="" group-title="HTV",HTVC Movies (720p)
+https://dethich.pw/htvcphim/index.m3u8
+#EXTINF:-1 tvg-id="htvcwomen.vn@sd" tvg-logo="" group-title="HTV",HTVC Women (720p)
+https://dethich.pw/htvcphunu/index.m3u8
 #EXTINF:-1 tvg-id="tuyenquang" tvg-logo="https://i.imgur.com/Pfq3ix9.png" group-title="Địa phương",Tuyên Quang
 https://streaming.tuyenquangtv.vn/channel/tuyenquang/playlist.m3u8
 #EXTINF:-1 tvg-id="caobang" tvg-logo="https://i.imgur.com/RUJmK5D.png" group-title="Địa phương",Cao Bằng
