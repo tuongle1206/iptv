@@ -106,9 +106,34 @@ VN_SOURCE_HOST_KEYWORDS: Final[tuple[str, ...]] = (
 )
 
 
+_VN_TVG_ID_RE = re.compile(r'tvg-id="[^"]*\.vn(@[^"]*)?"', re.I)  # iptv-org: <Kênh>.vn@SD
+
+
 def is_vietnamese(e: "Entry") -> bool:
     name = unicodedata.normalize("NFC", e.name)
-    return bool(_VN_CHARS_RE.search(name) or _VN_BRAND_RE.search(name))
+    return bool(_VN_CHARS_RE.search(name) or _VN_BRAND_RE.search(name)
+                or _VN_TVG_ID_RE.search(e.extinf))
+
+
+# Đuôi kỹ thuật trong tên (iptv-org): "(1080p)", "[Geo-blocked]", "[Not 24/7]"
+_NAME_TAG_RE = re.compile(r"\s*(\(\d{3,4}[pi]\)|\[[^\]]*\])")
+_QUALITY_SUFFIX_RE = re.compile(r"(fhd|uhd|hd|sd|4k)$")
+
+
+def clean_name(name: str) -> str:
+    return re.sub(r"\s{2,}", " ", _NAME_TAG_RE.sub("", name)).strip()
+
+
+def name_key(name: str) -> str:
+    """Khóa lọc trùng: bỏ mô tả sau " - ", chữ "TV" đứng riêng, dấu, ký tự đặc biệt, đuôi HD/SD…"""
+    s = clean_name(name).split(" - ", 1)[0]
+    s = re.sub(r"(?i)^(th|truyền hình)\s+", "", s)            # "TH Đồng Nai 3"
+    s = re.sub(r"(?i)\btv(?=\s|\d|$)", " ", s)               # "Dong Nai TV 1" ≡ "Đồng Nai 1"
+    s = unicodedata.normalize("NFD", s.replace("đ", "d").replace("Đ", "D"))
+    s = re.sub(r"[\W_]", "", "".join(c for c in s if not unicodedata.combining(c))).lower()
+    while (t := _QUALITY_SUFFIX_RE.sub("", s)) != s and t:
+        s = t
+    return s
 
 
 def is_vn_source(e: "Entry") -> bool:
@@ -167,10 +192,13 @@ def parse_entries(text: str) -> list[Entry]:
             m = _GROUP_TITLE_RE.search(extinf)
             # Tên kênh sau dấu phẩy cuối các thuộc tính (logo có thể chứa dấu phẩy)
             if '",' in extinf:
-                name = extinf.rsplit('",', 1)[1].strip()
+                attrs, name = extinf.rsplit('",', 1)
+                attrs += '"'
             else:
-                name = extinf.split(",", 1)[-1].strip() if "," in extinf else ""
-            entries.append(Entry(extinf, opts, line, name, m.group(1).strip() if m else ""))
+                attrs, _, name = extinf.partition(",")
+            name = clean_name(name)
+            entries.append(Entry(f"{attrs},{name}", opts, line, name,
+                                 m.group(1).strip() if m else ""))
             extinf, opts = None, []
     return entries
 
@@ -286,17 +314,23 @@ def main() -> None:
         for ch in parse_m3u(t):
             curated_cands.setdefault(_dedup_key(ch.name), []).append(ch)
     curated_urls = {ch.url for lst in curated_cands.values() for ch in lst}
+    curated_keys = {name_key(ch.name) for lst in curated_cands.values() for ch in lst}
 
     # Phần 2: kênh còn lại
     others: list[Entry] = []
     excluded = 0
     for e in raw:
-        if e.url in curated_urls or _dedup_key(e.name) in curated_cands:
+        if e.url in curated_urls or name_key(e.name) in curated_keys:
             continue
         group = classify(e)
         if group is None:
             excluded += 1
             continue
+        if group == "Trong nước" and vn_tier(e) == 2:
+            group = "Quốc tế"  # nguồn coban66 xếp lẫn kênh Nga… vào "trong nước"
+        elif group == "Quốc tế" and "thiết yếu" in unicodedata.normalize(
+                "NFC", e.src_group).lower() and is_vietnamese(e):
+            group = "Trong nước"  # "KÊNH THIẾT YẾU" lẫn ANTV, QPVN, Vietnam Today
         e.group = group
         others.append(e)
 
@@ -318,7 +352,7 @@ def main() -> None:
         if not results[e.url].alive:
             dead += 1
             continue
-        chosen.setdefault(_dedup_key(e.name) or e.url, e)
+        chosen.setdefault(name_key(e.name) or e.url, e)
     order = {g: i for i, g in enumerate(GROUP_ORDER)}
     # Theo nhóm; trong mỗi nhóm: tiếng Việt → nguồn Việt Nam → còn lại (giữ thứ tự nguồn)
     final_others = sorted(chosen.values(), key=lambda e: (order[e.group], vn_tier(e)))
