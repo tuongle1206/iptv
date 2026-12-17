@@ -356,7 +356,8 @@ _PROVINCE_IDX: Final[dict[str, int]] = {p: i for i, p in enumerate(_PROVINCE_ORD
 _LABEL: Final[dict[str, str]] = {
     "VTV": "VTV",
     "HTV": "HTV",
-    "LOCAL": "Địa phương"
+    "LOCAL": "Địa phương",
+    "QDVN": "Quốc phòng",
 }
 
 # Keywords nhận diện nhóm địa phương từ group-title
@@ -424,6 +425,9 @@ def fetch(url: str) -> Optional[str]:
     try:
         r = requests.get(url, timeout=GLOBAL_TIMEOUT, headers=HTTP_HEADERS)
         r.raise_for_status()
+        # Server không khai charset → requests đoán sai (lỗi font); mặc định UTF-8
+        if "charset" not in r.headers.get("content-type", "").lower():
+            r.encoding = "utf-8"
         return r.text
     except Exception as e:
         print(f"  ⚠  {url}: {e}", file=sys.stderr)

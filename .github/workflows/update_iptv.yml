@@ -7,6 +7,7 @@ on:
   push:
     paths:
       - "update_iptv.py"   # Tự chạy khi cập nhật code
+      - "build_full.py"
 
 permissions:
   contents: write
@@ -14,7 +15,7 @@ permissions:
 jobs:
   update-playlist:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
@@ -41,11 +42,16 @@ jobs:
       - name: Run IPTV updater
         run: python update_iptv.py
 
-      - name: Commit & push tv.m3u
+      - name: Build full playlist (full.m3u)
+        continue-on-error: true   # lỗi ở đây không chặn việc cập nhật tv.m3u
+        run: python build_full.py 2> >(grep -v '⚠  http' >&2)
+
+      - name: Commit & push playlists
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add tv.m3u
+          [ -f full.m3u ] && git add full.m3u
           
           # Lấy thời gian hiện tại theo định dạng VN
           VIETNAM_TIME=$(date +'%d/%m/%Y %H:%M')

@@ -9,8 +9,13 @@ Playlist được cập nhật tự động mỗi ngày vào lúc **01:00 AM (IC
 
 Bạn có thể copy liên kết này để add trực tiếp vào các ứng dụng xem IPTV (như Tivimate, OTT Navigator, Perfect Player, VLC...):
 
+- **Gọn (~100 kênh VN: VTV, HTV, địa phương):**
 ```
 https://tuongle1206.github.io/iptv/tv.m3u
+```
+- **Đầy đủ (~800 kênh: thêm VTVcab, SCTV, phim, thể thao, thiếu nhi, tin tức, quốc tế, radio, 18+), đã lọc link chết:**
+```
+https://tuongle1206.github.io/iptv/full.m3u
 ```
 
 ---
