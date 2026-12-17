@@ -13,7 +13,7 @@ Bạn có thể copy liên kết này để add trực tiếp vào các ứng d�
 ```
 https://tuongle1206.github.io/iptv/tv.m3u
 ```
-- **Đầy đủ (~800 kênh: thêm VTVcab, SCTV, phim, thể thao, thiếu nhi, tin tức, quốc tế, radio, 18+), đã lọc link chết:**
+- **Đầy đủ (~800 kênh: thêm VTVcab, SCTV, phim, thể thao, thiếu nhi, tin tức, quốc tế, radio), kênh tiếng Việt và kênh có nguồn Việt Nam xếp trước, đã lọc link chết:**
 ```
 https://tuongle1206.github.io/iptv/full.m3u
 ```

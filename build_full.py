@@ -3,7 +3,9 @@
 Playlist đầy đủ: full.m3u
 - Phần đầu: các kênh VTV / HTV / Địa phương giống tv.m3u (tên, logo, thứ tự chuẩn)
 - Phần sau: mọi kênh khác trong các nguồn, gom về nhóm thống nhất
-- Loại: bán hàng, phim/tập lẻ (VOD); nhóm người lớn đặt cuối playlist
+- Loại: người lớn, bán hàng, phim/tập lẻ (VOD)
+- Nhóm Việt Nam lên đầu; trong nhóm hỗn hợp: kênh tiếng Việt, rồi kênh quốc tế
+  phát qua nguồn Việt Nam (thường có phụ đề Việt), rồi các kênh còn lại
 - Giữ các dòng #EXTVLCOPT / #KODIPROP (user-agent, DRM) của từng kênh
 - Kiểm tra link: bỏ link chắc chắn chết (không phân giải tên miền, từ chối kết nối,
   404/410). Link trả 403/timeout được giữ vì có thể chỉ bị chặn ngoài Việt Nam.
@@ -40,6 +42,7 @@ CHECK_TIMEOUT: Final[tuple[int, int]] = (6, 10)  # (connect, read)
 # PHÂN NHÓM: (tên nhóm, từ khóa trong group-title). Thứ tự = ưu tiên khớp.
 # ──────────────────────────────────────────────────────────────────────
 EXCLUDE_GROUP_KEYWORDS: Final[tuple[str, ...]] = (
+    "người lớn", "nguoi lon", "18+", "adult", "xxx",
     "bán hàng", "ban hang", "shopping",
 )
 # Nhóm bắt đầu bằng các tiền tố này bị loại (nguồn dpdns: phim chiếu rạp / tập phim lẻ)
@@ -47,7 +50,6 @@ EXCLUDE_GROUP_PREFIXES: Final[tuple[str, ...]] = ("live events",)
 VOD_EXTENSIONS: Final[tuple[str, ...]] = (".mp4", ".mkv", ".avi", ".mov", ".webm")
 
 GROUP_RULES: Final[list[tuple[str, tuple[str, ...]]]] = [
-    ("Người lớn (18+)", ("người lớn", "nguoi lon", "18+", "adult", "xxx")),
     ("Radio", ("radio", "phát thanh", "phat thanh", "vov")),
     ("Nhật Bản", ("japan", "nhật", "nhat ban")),
     ("Hàn Quốc", ("hàn quốc", "han quoc", "korea")),
@@ -76,13 +78,51 @@ OTHER_GROUP: Final[str] = "Khác"
 CURATED_LABELS: Final[dict[str, str]] = {
     "VTV": "VTV", "HTV": "HTV", "LOCAL": "Địa phương", "QDVN": "Quốc phòng",
 }
-GROUP_ORDER: Final[list[str]] = (
-    list(dict.fromkeys(CURATED_LABELS.values()))
-    + [name for name, _ in GROUP_RULES if name not in CURATED_LABELS.values()]
-    + [OTHER_GROUP]
+# Thứ tự nhóm trong playlist: nhóm Việt Nam trước, quốc tế sau
+GROUP_ORDER: Final[list[str]] = [
+    "VTV", "HTV", "Địa phương", "Quốc phòng", "Trong nước",
+    "VTVcab", "SCTV", "HTVC", "VTVgo & FAST",
+    "Phim", "Thể thao & Sự kiện", "Thiếu nhi", "Ca nhạc", "Giải trí",
+    "Tin tức", "Khám phá & Đặc sắc", "Radio",
+    "Quốc tế", "Hàn Quốc", "Nhật Bản", "Trung Quốc & Hồng Kông",
+    OTHER_GROUP,
+]
+assert set(GROUP_ORDER) >= {n for n, _ in GROUP_RULES} | set(CURATED_LABELS.values())
+
+# Nhận diện kênh tiếng Việt (để đưa lên đầu trong các nhóm hỗn hợp)
+_VN_CHARS_RE = re.compile("[đĐơƠưƯăĂĩĨũŨ\u1EA0-\u1EF9]")
+_ACCENT_RE = re.compile("[àáâãèéêìíòóôõùúýÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚÝ]")
+_VN_BRAND_RE = re.compile(
+    r"\b(VTV\w*|HTV\w*|SCTV\w*|VOV\w*|VOH\w*|THVL\w*|VTC\d*|ANTV|QPVN|VNEWS|VIE\s?\w*|"
+    r"TV360\S*|BLV|MC|SGLive|VN|PT\.|FPT\w*|K\+\w*|ON\s\w+|VBS|IBC|VNA|Vietoday|POPS\w*|VinhLong)(?!\w)",
+    re.I,
 )
-# Nhóm người lớn luôn ở cuối playlist
-GROUP_ORDER.append(GROUP_ORDER.pop(GROUP_ORDER.index("Người lớn (18+)")))
+
+
+# Máy chủ phát lại của nhà cung cấp Việt Nam (MyTV, FPT Play, VTVprime, SeeNow…):
+# kênh quốc tế qua đây thường đã có phụ đề / thuyết minh tiếng Việt
+VN_SOURCE_HOST_KEYWORDS: Final[tuple[str, ...]] = (
+    "fptplay", "freem3u.xyz", "vmttv", "tv360", "vieon", "mytv", "sctv", "vtvcab",
+)
+
+
+def is_vietnamese(e: "Entry") -> bool:
+    name = unicodedata.normalize("NFC", e.name)
+    return bool(_VN_CHARS_RE.search(name) or _VN_BRAND_RE.search(name))
+
+
+def is_vn_source(e: "Entry") -> bool:
+    host = (urlparse(e.url).hostname or "").lower()
+    return host.endswith(".vn") or any(k in host for k in VN_SOURCE_HOST_KEYWORDS)
+
+
+def vn_tier(e: "Entry") -> int:
+    """0: kênh tiếng Việt · 1: kênh quốc tế phát qua nguồn Việt Nam · 2: còn lại"""
+    if is_vietnamese(e):
+        return 0
+    if is_vn_source(e) and _ACCENT_RE.search(unicodedata.normalize("NFC", e.name)):
+        return 0  # tên có dấu + nguồn Việt Nam → kênh tiếng Việt (vd. "Cà Mau")
+    return 1 if is_vn_source(e) else 2
 
 _GROUP_TITLE_RE = re.compile(r'group-title="([^"]*)"')
 _UA_RE = re.compile(r"#EXTVLCOPT:http-user-agent=\"?([^\"\n]+)\"?", re.I)
@@ -125,7 +165,11 @@ def parse_entries(text: str) -> list[Entry]:
             continue
         elif extinf:
             m = _GROUP_TITLE_RE.search(extinf)
-            name = extinf.split(",", 1)[-1].strip() if "," in extinf else ""
+            # Tên kênh sau dấu phẩy cuối các thuộc tính (logo có thể chứa dấu phẩy)
+            if '",' in extinf:
+                name = extinf.rsplit('",', 1)[1].strip()
+            else:
+                name = extinf.split(",", 1)[-1].strip() if "," in extinf else ""
             entries.append(Entry(extinf, opts, line, name, m.group(1).strip() if m else ""))
             extinf, opts = None, []
     return entries
@@ -192,8 +236,10 @@ def check_all(pairs: dict[str, list[str]]) -> dict[str, Check]:
 # OUTPUT
 # ──────────────────────────────────────────────────────────────────────
 def set_group(extinf: str, group: str) -> str:
-    if _GROUP_TITLE_RE.search(extinf):
-        return _GROUP_TITLE_RE.sub(f'group-title="{group}"', extinf, count=1)
+    extinf = re.sub(r'\s*group-title="[^"]*"', "", extinf)  # nguồn có thể lặp thuộc tính
+    m = re.match(r"#EXTINF:\s*-?\d+(?:\.\d+)?", extinf)
+    if m:
+        return f'{m.group(0)} group-title="{group}"{extinf[m.end():]}'
     head, sep, tail = extinf.partition(",")
     return f'{head} group-title="{group}"{sep}{tail}'
 
@@ -274,7 +320,8 @@ def main() -> None:
             continue
         chosen.setdefault(_dedup_key(e.name) or e.url, e)
     order = {g: i for i, g in enumerate(GROUP_ORDER)}
-    final_others = sorted(chosen.values(), key=lambda e: order[e.group])  # stable
+    # Theo nhóm; trong mỗi nhóm: tiếng Việt → nguồn Việt Nam → còn lại (giữ thứ tự nguồn)
+    final_others = sorted(chosen.values(), key=lambda e: (order[e.group], vn_tier(e)))
 
     write_full([(ch, opts_by_url.get(ch.url, [])) for ch in curated], final_others)
 
