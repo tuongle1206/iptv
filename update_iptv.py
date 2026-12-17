@@ -11,6 +11,7 @@ IPTV Auto-updater
 
 import re
 import sys
+import unicodedata
 from collections import Counter
 from dataclasses import dataclass
 from typing import Final, Optional
@@ -70,9 +71,19 @@ def _norm_key(s: str) -> str:
     return _NORM_RE.sub("", s).upper()
 
 
+def _strip_accents(s: str) -> str:
+    s = unicodedata.normalize("NFD", s.replace("đ", "d").replace("Đ", "D"))
+    return "".join(c for c in s if not unicodedata.combining(c))
+
+
 def _dedup_key(name: str) -> str:
-    """Key dedup: lowercase, bỏ khoảng trắng/dấu câu."""
-    return _DEDUP_RE.sub("", name.lower())
+    """Key dedup: lowercase, bỏ dấu tiếng Việt, bỏ khoảng trắng/dấu câu.
+    "VTV5 Tây Nam Bộ" ≡ "VTV5 Tay Nam Bo"."""
+    return _DEDUP_RE.sub("", _strip_accents(name).lower())
+
+
+def _accent_count(name: str) -> int:
+    return sum(1 for c in name if not c.isascii())
 
 
 # ──────────────────────────────────────────────────────────────────────
@@ -561,6 +572,9 @@ def merge_sources(lists: list[list[Channel]]) -> list[Channel]:
         if existing is None or ch.quality > existing.quality:
             if existing is not None:
                 seen_urls.discard(existing.url.strip())
+                # Link tốt hơn nhưng giữ tên có dấu ("Tây Nam Bộ" thay vì "Tay Nam Bo")
+                if _accent_count(existing.name) > _accent_count(ch.name):
+                    ch.name = existing.name
             best[key] = ch
             seen_urls.add(url)
 
