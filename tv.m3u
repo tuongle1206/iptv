@@ -75,12 +75,6 @@ https://vmttv.dpdns.org/tv360/?id=htvc-phu-nu
 https://vmttv.dpdns.org/tv360/?id=htvc-thuan-viet
 #EXTINF:-1 tvg-id="htvcplushd" tvg-logo="https://i.imgur.com/Tkjs3C5.png" group-title="HTV",HTVC+
 https://vmttv.dpdns.org/tv360/?id=htvc
-#EXTINF:-1 tvg-id="htvcfamily.vn@sd" tvg-logo="" group-title="HTV",HTVC Family
-https://dethich.pw/htvcgiadinh/index.m3u8
-#EXTINF:-1 tvg-id="htvcmovies.vn@sd" tvg-logo="" group-title="HTV",HTVC Movies
-https://dethich.pw/htvcphim/index.m3u8
-#EXTINF:-1 tvg-id="htvcwomen.vn@sd" tvg-logo="" group-title="HTV",HTVC Women
-https://dethich.pw/htvcphunu/index.m3u8
 #EXTINF:-1 tvg-id="tuyenquang" tvg-logo="https://i.imgur.com/Pfq3ix9.png" group-title="Địa phương",Tuyên Quang
 https://streaming.tuyenquangtv.vn/channel/tuyenquang/playlist.m3u8
 #EXTINF:-1 tvg-id="caobang" tvg-logo="https://i.imgur.com/RUJmK5D.png" group-title="Địa phương",Cao Bằng
@@ -163,8 +157,8 @@ https://vtvgolive-sctvdrm.vtvdigital.vn/manifest/dp-vinhlong1tv/playlist_720p.m3
 https://vmttv.dpdns.org/tv360/?id=vinh-long-2
 #EXTINF:-1 tvg-id="vinhlong3hd" tvg-logo="https://i.imgur.com/44c1Yoz.png" group-title="Địa phương",Vĩnh Long 3
 https://vmttv.dpdns.org/tv360/?id=vinh-long-3
-#EXTINF:-1 tvg-id="vinhlong4hd" tvg-logo="https://i.imgur.com/JWDsJxB.png" group-title="Địa phương",Vĩnh Long 4
-https://tv.vietanhtv.top/vieon/vieon.php?id=thvl4-hd
+#EXTINF:-1 tvg-id="vinhlong4hd" tvg-logo="https://raw.githubusercontent.com/vuminhthanh12/vuminhthanh12/refs/heads/main/THVL4.webp" group-title="Địa phương",Vĩnh Long 4
+https://live.fptplay53.net/epzhd2/vinhlong4hd_vhls.smil/chunklist_b5000000.m3u8
 #EXTINF:-1 tvg-id="vinhlong5hd" tvg-logo="https://i.imgur.com/hSdSUqx.png" group-title="Địa phương",Vĩnh Long 5
 https://vmttv.dpdns.org/tv360/?id=vinh-long-5
 #EXTINF:-1 tvg-id="angiang1" tvg-logo="https://i.imgur.com/mgp6RAU.png" group-title="Địa phương",An Giang 1
